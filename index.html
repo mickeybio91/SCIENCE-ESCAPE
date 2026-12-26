@@ -1,0 +1,1444 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>중학교 과학 2D 방탈출 (2·3·4·6·7단원)</title>
+  <style>
+    :root {
+      --bg: #060b19;
+      --panel: rgba(15, 25, 52, 0.92);
+      --border: rgba(148, 163, 184, 0.28);
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --accent: #38bdf8;
+      --ok: #10b981;
+      --warn: #facc15;
+      --bad: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Pretendard", "Malgun Gothic", system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.18), transparent 40%),
+        radial-gradient(circle at 85% 20%, rgba(168, 85, 247, 0.18), transparent 42%),
+        radial-gradient(circle at 50% 90%, rgba(16, 185, 129, 0.14), transparent 45%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+    }
+    .hidden { display: none !important; }
+
+    #introArea {
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .intro-card {
+      width: min(760px, 100%);
+      background: var(--panel);
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      border-radius: 26px;
+      padding: clamp(24px, 4vw, 44px);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.05) inset;
+      text-align: center;
+    }
+    .hero-badges {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #bae6fd;
+    }
+    h1 { margin: 0 0 10px; font-size: clamp(28px, 4vw, 38px); letter-spacing: -0.02em; }
+    .sub { color: var(--muted); margin: 0 auto 24px; max-width: 580px; line-height: 1.6; font-size: 16px; }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      max-width: 560px;
+      margin: 0 auto 18px;
+    }
+    @media (max-width: 600px) { .form-row { grid-template-columns: 1fr; } }
+    input {
+      width: 100%;
+      padding: 15px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: #081124;
+      color: var(--text);
+      font-size: 17px;
+      text-align: center;
+    }
+    .intro-actions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+    .intro-rules {
+      margin-top: 24px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      text-align: left;
+    }
+    @media (max-width: 680px) { .intro-rules { grid-template-columns: 1fr; } }
+    .rule-box {
+      background: rgba(8, 17, 36, 0.78);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .rule-box strong { color: var(--text); display: block; margin-bottom: 3px; }
+
+    .wrap { max-width: 1220px; margin: 0 auto; padding: 14px; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+    }
+    button {
+      border: 0;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-weight: 800;
+      font-size: 15px;
+      cursor: pointer;
+      color: #061020;
+      background: var(--accent);
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+    button:hover:not(:disabled) { opacity: 0.94; }
+    button:active:not(:disabled) { transform: scale(0.98); }
+    button:disabled { opacity: 0.42; cursor: not-allowed; }
+    button.secondary { background: #334155; color: var(--text); }
+    button.ok { background: var(--ok); color: #042014; }
+    button.warn { background: var(--warn); color: #1e1502; }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .hud { display: flex; flex-wrap: wrap; gap: 10px; font-size: 14px; color: var(--muted); align-items: center; }
+    .hud-chip {
+      background: rgba(8, 17, 36, 0.85);
+      border: 1px solid var(--border);
+      padding: 7px 11px;
+      border-radius: 10px;
+      font-weight: 700;
+    }
+
+    .unit-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(150px, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 960px) { .unit-grid { grid-template-columns: repeat(2, 1fr); } }
+    .unit-slot {
+      background: #091227;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .unit-slot.active { border-color: var(--warn); box-shadow: 0 0 0 1px var(--warn); }
+    .unit-slot.completed { border-color: var(--ok); background: rgba(16, 185, 129, 0.12); }
+    .unit-btn {
+      width: 100%;
+      padding: 9px 10px;
+      font-size: 13px;
+      background: #1e293b;
+      color: var(--text);
+    }
+    .unit-slot.active .unit-btn { background: var(--warn); color: #0f172a; }
+    .pw-box {
+      background: rgba(2, 6, 23, 0.85);
+      border: 1px dashed rgba(148, 163, 184, 0.45);
+      border-radius: 9px;
+      padding: 6px 8px;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .pw-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      color: #64748b;
+    }
+    .pw-code.unlocked { color: #34d399; }
+
+    canvas#worldCanvas {
+      width: 100%;
+      height: auto;
+      display: block;
+      touch-action: none;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: #091124;
+      cursor: crosshair;
+      image-rendering: pixelated;
+    }
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 10px;
+    }
+    .pad { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .pad button { padding: 14px 18px; font-size: 16px; }
+
+    .phrase-panel {
+      margin-top: 12px;
+      padding: 16px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(250, 204, 21, 0.14), rgba(56, 189, 248, 0.14));
+      border: 2px solid var(--warn);
+    }
+    .phrase-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+    .phrase-row input { flex: 1 1 280px; text-align: left; font-size: 16px; padding: 12px 14px; }
+    .phrase-msg { margin-top: 8px; font-size: 14px; font-weight: 800; min-height: 20px; }
+
+    .alert-box {
+      margin-top: 10px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: rgba(239, 68, 68, 0.18);
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      color: #fecaca;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .toast-ok {
+      margin-top: 10px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: rgba(16, 185, 129, 0.18);
+      border: 1px solid rgba(16, 185, 129, 0.5);
+      color: #a7f3d0;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.82);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal {
+      width: min(640px, 100%);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+    }
+    .choices { display: grid; gap: 9px; margin: 14px 0; }
+    .choice-btn {
+      text-align: left;
+      background: #1e293b;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 13px 15px;
+    }
+    .choice-btn.correct { background: rgba(16, 185, 129, 0.28); border-color: var(--ok); }
+    .choice-btn.wrong { background: rgba(239, 68, 68, 0.28); border-color: var(--bad); }
+    .short-box { display: grid; gap: 10px; }
+    .short-input {
+      width: 100%;
+      padding: 13px 15px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #081124;
+      color: var(--text);
+      font-size: 17px;
+      text-align: left;
+    }
+    .short-hint {
+      min-height: 22px;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--warn);
+    }
+    .feedback { min-height: 24px; font-weight: 700; margin-bottom: 10px; }
+
+    .victory-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background:
+        radial-gradient(circle at 20% 25%, rgba(250, 204, 21, 0.35), transparent 45%),
+        radial-gradient(circle at 80% 30%, rgba(56, 189, 248, 0.35), transparent 45%),
+        radial-gradient(circle at 50% 80%, rgba(16, 185, 129, 0.38), transparent 50%),
+        rgba(4, 9, 24, 0.92);
+      animation: pulseBg 2.4s ease-in-out infinite alternate;
+    }
+    @keyframes pulseBg {
+      from { filter: hue-rotate(0deg); }
+      to { filter: hue-rotate(24deg); }
+    }
+    .victory-card {
+      width: min(720px, 100%);
+      text-align: center;
+      background: rgba(15, 23, 42, 0.92);
+      border: 2px solid var(--warn);
+      border-radius: 28px;
+      padding: 36px 28px;
+      box-shadow: 0 0 80px rgba(250, 204, 21, 0.35);
+    }
+    .victory-title {
+      font-size: clamp(36px, 6vw, 56px);
+      font-weight: 900;
+      margin: 0 0 10px;
+      background: linear-gradient(90deg, #fde047, #38bdf8, #34d399, #f472b6);
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+    .code-pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin: 18px 0 22px;
+    }
+    .code-pill {
+      background: #091227;
+      border: 1px solid var(--ok);
+      color: #6ee7b7;
+      padding: 8px 12px;
+      border-radius: 12px;
+      font-family: monospace;
+      font-weight: 800;
+    }
+  </style>
+</head>
+<body>
+  <section id="introArea">
+    <div class="intro-card">
+      <div class="hero-badges">
+        <span class="pill">2단원 생물의 구성과 다양성</span>
+        <span class="pill">3단원 열</span>
+        <span class="pill">4단원 물질의 상태 변화</span>
+        <span class="pill">6단원 기체의 성질</span>
+        <span class="pill">7단원 태양계</span>
+      </div>
+      <h1>과학 2D 방탈출 탐사</h1>
+      <p class="sub">
+        단원별 1~5번은 선택형, 6~10번은 단답형으로 출제됩니다.
+        5개 단원의 비밀번호를 모두 모은 뒤 최종 문장을 정확히 입력해야 기록 시간이 멈춥니다.
+      </p>
+      <div class="form-row">
+        <input id="studentIdInput" placeholder="학번 (예: 10205)" autocomplete="off" />
+        <input id="studentNameInput" placeholder="이름 (예: 김과학)" autocomplete="off" />
+      </div>
+      <div class="intro-actions">
+        <button id="startBtn" type="button">탐사 시작하기</button>
+        <button id="soundTestBtn" type="button" class="secondary">효과음 테스트</button>
+      </div>
+      <p id="introMsg" style="color:var(--warn); min-height:24px; margin:12px 0 0; font-weight:700;"></p>
+
+      <div class="intro-rules">
+        <div class="rule-box"><strong>점프 &amp; 횡단</strong>W / ↑ / Space + 이동 키로 끊어진 발판을 건너고 ?에 닿으세요.</div>
+        <div class="rule-box"><strong>생명 3회</strong>추락 시 생명이 줄며, 0이 되면 해당 단원 문제를 처음부터 다시 풉니다.</div>
+        <div class="rule-box"><strong>최종 문장 입력</strong>5단원 비밀번호를 연결한 문장을 맞춰야 타이머가 멈추고 제출됩니다.</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="gameArea" class="wrap hidden">
+    <div class="card">
+      <div class="topbar">
+        <div class="hud">
+          <span class="hud-chip" id="playerBadge"></span>
+          <span class="hud-chip" id="timerBadge" style="color:#fde047;">시간: 00:00</span>
+          <span class="hud-chip" id="livesBadge" style="color:#fda4af;"></span>
+          <span class="hud-chip" id="progressBadge"></span>
+          <span class="hud-chip" id="scoreBadge"></span>
+        </div>
+        <button id="submitLogBtn" type="button" class="ok" disabled>기록 제출 (최종 암호 후 활성)</button>
+      </div>
+
+      <div class="unit-grid" id="unitGrid"></div>
+
+      <canvas id="worldCanvas" width="960" height="460"></canvas>
+
+      <div class="controls-bar">
+        <div class="pad">
+          <button id="leftBtn" type="button" class="secondary">◀ 이동</button>
+          <button id="rightBtn" type="button" class="secondary">이동 ▶</button>
+          <button id="jumpBtn" type="button" class="warn">점프 (W/Space)</button>
+        </div>
+        <div id="nearestText" style="color:var(--muted); font-size:14px;"></div>
+      </div>
+
+      <div id="phrasePanel" class="phrase-panel hidden">
+        <div style="font-size:17px; font-weight:900; color:#fde047;">
+          최종 암호 관문 · 다섯 단원의 비밀번호를 연결하여 입력하세요
+        </div>
+        <div style="font-size:13px; color:var(--muted); margin-top:4px;">
+          정확한 문장을 입력할 때까지 전체 기록 시간은 계속 흐릅니다.
+        </div>
+        <div class="phrase-row">
+          <input id="finalPhraseInput" placeholder="다섯 단원의 비밀번호를 연결하여 입력하세요" autocomplete="off" />
+          <button id="checkPhraseBtn" type="button" class="warn">암호 확인</button>
+        </div>
+        <div id="phraseMsg" class="phrase-msg"></div>
+      </div>
+
+      <div id="deathBanner" class="alert-box hidden"></div>
+      <div id="statusToast" class="toast-ok hidden"></div>
+    </div>
+  </section>
+
+  <div id="qModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div id="qMeta" style="color:var(--accent); font-weight:700; font-size:13px;"></div>
+      <h2 id="qText" style="margin:8px 0 12px; font-size:20px; line-height:1.45;"></h2>
+      <div id="qChoices" class="choices"></div>
+      <div id="qFeedback" class="feedback"></div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button id="closeModalBtn" type="button" class="secondary">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="victoryOverlay" class="victory-backdrop hidden">
+    <div class="victory-card">
+      <div style="font-size:15px; font-weight:800; color:#fde047; letter-spacing:0.12em;">FINAL PHRASE VERIFIED</div>
+      <h2 class="victory-title">방탈출 성공</h2>
+      <p id="victorySummary" style="color:var(--muted); font-size:17px; margin:8px 0 0;"></p>
+      <div class="code-pills" id="victoryCodes"></div>
+      <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+        <button id="victorySubmitBtn" type="button" class="ok">기록 제출하기</button>
+        <button id="victoryCloseBtn" type="button" class="secondary">맵 화면 보기</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbwArW8uiQ7bosxHS0ONl6E4qrWiIrmZbUOB07eu527S4L0zjio4Bj4z1fODru-C-c9-/exec";
+
+    const UNIT_ORDER = ["u2", "u3", "u4", "u6", "u7"];
+    const UNIT_PASSWORDS = {
+      u2: "있는",
+      u3: "그대로",
+      u4: "제일",
+      u6: "빛나는",
+      u7: "너"
+    };
+    const TARGET_PHRASE = "있는 그대로 제일 빛나는 너";
+    const MAX_LIVES = 3;
+
+    const WORLD = { w: 1560, h: 620 };
+    const STATION_COORDS = [
+      { x: 150, y: 112, room: "입구 섬 (선택 1)" },
+      { x: 310, y: 105, room: "관찰대 1 (선택 2)" },
+      { x: 460, y: 112, room: "현미경대 (선택 3)" },
+      { x: 750, y: 95, room: "데이터 단말 (선택 4)" },
+      { x: 960, y: 95, room: "분석 코어 (선택 5)" },
+      { x: 220, y: 425, room: "시료 발판 (단답 6)" },
+      { x: 470, y: 425, room: "챔버 입구 (단답 7)" },
+      { x: 840, y: 295, room: "중간 고지 (단답 8)" },
+      { x: 1140, y: 430, room: "제어 발판 (단답 9)" },
+      { x: 1340, y: 430, room: "게이트 앞 (단답 10)" }
+    ];
+
+    const UNIT_PLATFORMS = {
+      u2: [
+        { x: 70, y: 205, w: 450, h: 48 },
+        { x: 640, y: 190, w: 410, h: 48 },
+        { x: 110, y: 520, w: 500, h: 58 },
+        { x: 730, y: 390, w: 220, h: 46 },
+        { x: 1060, y: 525, w: 430, h: 58 }
+      ],
+      u3: [
+        { x: 70, y: 205, w: 440, h: 52 },
+        { x: 645, y: 190, w: 395, h: 52 },
+        { x: 115, y: 520, w: 485, h: 62 },
+        { x: 735, y: 390, w: 210, h: 48 },
+        { x: 1065, y: 525, w: 425, h: 62 }
+      ],
+      u4: [
+        { x: 80, y: 205, w: 435, h: 42 },
+        { x: 645, y: 190, w: 400, h: 42 },
+        { x: 120, y: 520, w: 480, h: 50 },
+        { x: 735, y: 390, w: 215, h: 40 },
+        { x: 1065, y: 525, w: 425, h: 50 }
+      ],
+      u6: [
+        { x: 70, y: 205, w: 450, h: 48 },
+        { x: 640, y: 190, w: 410, h: 48 },
+        { x: 110, y: 520, w: 500, h: 58 },
+        { x: 730, y: 390, w: 220, h: 46 },
+        { x: 1060, y: 525, w: 430, h: 58 }
+      ],
+      u7: [
+        { x: 75, y: 205, w: 445, h: 46 },
+        { x: 642, y: 190, w: 405, h: 46 },
+        { x: 115, y: 520, w: 490, h: 56 },
+        { x: 732, y: 390, w: 218, h: 44 },
+        { x: 1062, y: 525, w: 428, h: 56 }
+      ]
+    };
+
+    const RAW_BANK = {
+      u2: {
+        name: "2단원 · 생물",
+        mcq: [
+          ["생명활동이 일어나는 구조적·기능적 기본 단위는?", ["조직", "세포", "기관", "개체"], 1],
+          ["동물 세포와 식물 세포에서 공통으로 관찰되는 구조가 아닌 것은?", ["핵", "세포막", "마이토콘드리아", "세포벽"], 3],
+          ["마이토콘드리아의 주된 기능은?", ["광합성 수행", "생명활동에 필요한 에너지 생성", "세포 모양 유지", "물질 출입 조절"], 1],
+          ["자극을 받아들이고 전달하기에 유리하도록 가늘고 긴 모양을 가진 세포는", ["적혈구", "상피세포", "신경세포", "체관세포"], 2],
+          ["동물 몸의 구성 단계에서 기관과 개체 사이에 있는 단계는?", ["조직계", "기관계", "세포질", "군집"], 1],
+          ["식물 몸의 구성 단계에 속하지 않는 것은?", ["세포", "조직", "조직계", "기관계"], 3],
+          ["생물을 분류하는 생물 고유의 특징이 아닌 것은? ", ["몸의 구조", "광합성 여부", "번식 방법", "약으로 쓰는 것과 아닌 것"], 3],
+          ["생물분류단계에서 범위가 가장 넓은 단계부터 가장 좁은 단계로 옳게 나열한 것은?", ["종→속→과→목→강→문→계", "계→문→강→목→과→속→종", "문→계→강→목→속→과→종", "계→강→문→목→과→속→종"], 1],
+          ["핵이 없고 단세포생물이며 세포벽이 있는 계는?", ["원핵생물계", "원생생물계", "균계", "기관계"], 0],
+          ["생물다양성 감소의 가장 큰 원인으로 활동지에서 꼽은 것은? ", ["생태통로 설치", "생물다양성 협약 체결", "서식지 파괴", "지속 가능한 어업"], 2]
+        ],
+        short: [
+          ["동그란 모양이며 생명활동을 조절하는 세포 속 구조는?", "핵"],
+          ["식물 세포에서 빛을 이용해 영양분을 만드는 광합성이 일어나는 세포소기관은?", "엽록체"],
+          ["가운데가 움푹 파인 원반 모양으로 산소를 효율적으로 운반하는 세포는?", "적혈구"],
+          ["모양과 기능이 비슷한 세포들이 모여 이룬 구성 단계는?", "조직"],
+          ["'어떤 지역에 사는 생물의 다양한 정도'를 의미하는 단어는?", "생물다양성"],
+          ["자연 상태에서 짝짓기하여 번식 능력이 있는 자손을 낳을 수 있는 무리를 의미하며, 생물 분류의 기본 단위는?", "종"],
+          ["실 모양의 균사를 가지고 광합성을 하지 않고 죽은 생물을 분해해 양분을 얻는 계는?", "균계"],
+          ["생태계를 이루는 환경과 생물의 종류·수가 크게 변하지 않고 안정된 상태는?", "생태계평형"],
+          ["'도로 건설 시 야생동물이 다닐 수 있도록 설치하는 구조물은?", "생태통로"],
+          ["김, 유글레나, 우뭇가사리, 종벌레, 아메바, 짚신벌레 등이 포함되어 있는 계는?", "원생생물계"]
+        ]
+      },
+      u3: {
+        name: "3단원 · 열",
+        mcq: [
+          ["온도가 다른 두 물체가 접촉해 열평형에 도달하는 동안, 온도가 높은 물체의 변화는?", ["열을 얻어 온도가 높아짐", "열을 잃어 온도가 낮아짐", "입자 운동이 활발해짐", "변화 없음"], 1],
+          ["열의 이동 방법 중 고체에서 입자 운동이 이웃한 입자에 차례대로 전달되는 현상은?", ["전도", "대류", "복사", "단열"], 0],
+          ["햇빛이 비치는 곳이 그늘진 곳보다 따뜻한 까닭과 같은 열의 이동 방법은?", ["전도", "대류", "복사", "전달"], 2],
+          ["비열이 큰 물질의 특징은?", ["온도가 쉽게 변함", "온도가 잘 변하지 않음", "밀도가 매우 큼", "밀도가 매우 작음"], 1],
+          ["열팽창에 대한 설명으로 옳은 것은?", ["온도가 낮아지면 부피가 커짐", "입자 운동이 활발해져 부피가 커짐", "기체는 열팽창하지 않음", "질량이 증가함"], 1],
+          ["물, 모래, 철에 동일한 열량을 가했을 때 온도 변화 크기를 옳게 비교한 것은?", ["물>모래>철", "철>모래>물", "모래>철>물", "철>물>모래"], 1],
+          ["물의 비열이 커서 나타나는 예가 아닌 것은?", ["해안 지방의 일교차가 내륙보다 작음", "찜질팩과 보일러의 온도 유지 원리", "여름철 바닷가의 모래가 바닷물보다 빨리 뜨거워짐", "바닷물의 온도가 높아지면 해수면이 상승함"], 3],
+          ["열팽창에 대비하거나 활용한 예로 옳지 않은 것은?", ["다리 중간에 틈을 둠", "가스관에 구부러진 부분을 만듦", "여름철에 전깃줄이 팽팽해짐", "철근과 콘크리트의 열팽창 정도가 비슷해 건축에 함께 활용함"], 2],
+          ["액체 상태인 물에서 온도가 높아지는 동안 부피가 감소하는 온도 영역은?", ["-4℃~4℃", "-4℃~0℃", "0℃~4℃", "0℃~10℃"], 2],
+          ["기체의 열팽창에 대한 내용으로 옳지 않은 것은?", ["기체는 액체보다 열팽창 하는 정도가 매우 작음", "기체는 고체보다 열팽창 하는 정도가 매우 큼", "기체는 물질마다 열팽창 하는 정도가 같음", "기체의 부피는 온도가 1℃ 높아질 때마다 0℃일 때 부피의 약 1/273씩 증가함"], 0]
+        ],
+        short: [
+          ["물질을 구성하는 입자의 운동이 활발한 정도를 나타낸 것은?", "온도"],
+          ["온도가 높은 물체에서 낮은 물체로 이동하는 에너지는?", "열"],
+          ["두 물체가 접촉해 온도가 같아진 상태는?", "열평형"],
+          ["기체나 액체에서 입자가 직접 이동하면서 열이 전달되는 현상은?", "대류"],
+          ["열팽창 정도가 다른 두 금속을 붙여 온도 변화에 따라 휘게 만든 장치는?", "바이메탈"],
+          ["금속 막대 끝을 가열했을 때 입자 진동을 따라 열이 전달되는 방식은?", "전도"],
+          ["어떤 물질 1kg의 온도를 1℃ 높이는 데 필요한 열량은?", "비열"],
+          ["온도가 올라갈 때 물질의 부피가 늘어나는 현상은?", "열팽창"],
+          ["물의 비열은 몇 cal/(g·℃)인가?(숫자만 쓸 것)", "1"],
+          ["낮에 육지가 바다보다 빨리 뜨거워져 바다에서 육지로 부는 바람은?", "해풍"]
+        ]
+      },
+      u4: {
+        name: "4단원 · 상태 변화",
+        mcq: [
+          ["증발의 예시가 아닌 것은?", ["젖은 빨래가 마른다", "감을 말려 곶감을 만든다", "뜨거운 물에 티백을 넣으면 차 성분이 퍼져 나간다", "염전에서 소금을 얻는다"], 2],
+          ["액체가 기체로 변할 때 주변의 온도는?", ["올라간다", "내려간다", "변하지 않는다", "항상 0℃가 된다"], 1],
+          ["드라이아이스가 흰 연기를 내며 사라지는 현상은?", ["액화", "승화", "응고", "기화"], 1],
+          ["물이 끓는 동안 온도가 일정한 까닭은?", ["열을 방출해서", "가한 열이 상태 변화에 쓰여서", "압력이 0이 되어서", "증발이 멈춰서"], 1],
+          ["목욕탕 거울에 김이 서릴 때 일어나는 상태 변화는?", ["액화", "승화", "융해", "기화"], 0],
+          ["압력이 낮아지면 물의 끓는점은?", ["낮아진다", "높아진다", "변하지 않는다", "0℃가 된다"], 0],
+          ["상태 변화 시 변하지 않는 것은?", ["부피", "입자 사이의 거리", "질량", "분자 배열"], 2],
+          ["물질의 세 가지 상태 중 모양이 일정", ["액화", "승화", "융해", "기화"], 0],
+          ["여름철 선로에 물을 뿌릴 때 물이 기화하며 주위의 온도는 어떻게 되는가?", ["낮아진다", "높아진다", "변하지 않는다", "높아졌다가 낮아진다"], 0],
+          ["에어컨 실내기에서 냉매의 상태 변화와 열에너지 출입으로 옳은 것은?", ["액화 - 열에너지 흡수", "기화 - 열에너지 방출", "액화 - 열에너지 방출", "기화 - 열에너지 흡수"], 3]
+        ],
+        short: [
+          ["고체가 열을 흡수해 액체로 변하는 상태 변화는?", "융해"],
+          ["액체가 열을 방출해 고체로 변하는 상태 변화는?", "응고"],
+          ["고체가 액체를 거치지 않고 바로 기체로 변하거나 그 반대가 되는 현상은?", "승화"],
+          ["기체가 냉각되어 액체로 변하는 상태 변화는?", "액화"],
+          ["손 소독제가 마르는 현상에서 일어나는 상태 변화는?", "기화"],
+          ["고체, 액체, 기체 중 담는 용기에 따라 모양이 달라지지만 부피가 일정한 것은?", "액체"],
+          ["부엌에서 음식을 할 때 음식 냄새가 집 안으로 퍼지는 현상은 무엇이라 하는가?", "확산"],
+          ["액화 ,기화 중 열에너지를 방출하는 상태 변화는?", "액화"],
+          ["고체, 액체, 기체 중 입자들의 배열이 가장 규칙적인 것은?", "고체"],
+          ["자동차 창문에 성에가 끼는 상황에서 나타나는 상태 변화는?", "잠열"]
+        ]
+      },
+      u6: {
+        name: "6단원 · 기체",
+        mcq: [
+          ["온도가 일정할 때 기체의 압력을 2배로 하면 부피는?", ["2배", "1/2배", "4배", "변함없음"], 1],
+          ["압력에 대한 설명으로 옳은 것은?", ["같은 힘일 때 면적이 넓을수록 작다", "같은 면적일 때 힘이 클수록 작다", "기체의 압력은 아래쪽으로만 작용한다", "지표 부근 대기압은 약 10기압이다"], 0],
+          ["용기 속 기체 입자가 용기 벽에 충돌하는 횟수가 줄어들 때 나타나는 변화는?", ["기체 압력이 커진다", "기체 압력이 작아진다", "기체 입자 수가 늘어난다", "기체 입자 크기가 커진다"], 1],
+          ["보일 법칙에서 일정하게 유지해야 하는 조건은?", ["부피", "압력", "온도", "밀도"], 2],
+          ["높은 산에 올라가면 과자 봉지가 부풀어 오르는 까닭은?", ["내부 온도가 급상승해서", "외부 기압이 낮아져서", "기체 입자 수가 늘어나서", "중력이 커져서"], 1],
+          ["주사기 끝을 막고 피스톤을 누르면 일어나는 일은?", ["압력 증가", "부피 증가", "온도 0℃ 도달", "기체 질량 감소"], 0],
+          ["일정한 압력에서 일정량의 기체의 온도를 높일 때 변하지 않는 것은?", ["기체 입자의 운동 속도", "기체 부피", "기체 입자 수와 질량", "기체 입자 사이의 거리"], 2],
+          ["껍질을 깐 삶은 달걀을 병 입구에 올린 뒤 병에 차가운 물을 부으면 달걀이 들어가는 까닭은?", ["병 안 공기의 질량이 늘어나므로", "달걀이 녹아서", "기체 입자 운동이 빨라지므로", "병 안 공기의 온도가 낮아져 부피가 작아지므로"], 3],
+          ["냉장고에서 꺼낸 빈 페트병이 팽팽해지는 까닭은?", ["온도가 낮아져 기체 부피가 작아져서", "외부 압력이 사라져서", "온도가 높아져 기체 부피가 커져서", "기체 입자 크기가 커져서"], 2],
+          ["겹쳐서 꽉 끼인 두 그릇을 떼어 내기 위한 방법으로 옳은 것은?", ["바깥쪽 그릇을 찬물에 담근다", "바깥쪽 그릇을 따뜻한 물에 담근다", "안쪽 그릇에 따뜻한 물을 붓는다", "두 그릇을 냉동실에 넣는다"], 1]
+        ],
+        short: [
+          ["일정한 면적에 작용하는 힘은?", "압력"],
+          ["일정한 압력에서 일정량의 기체의 온도가 높아지면 부피가 일정한 비율로 커진다는 법칙은? (띄어쓰기 없이 '00법칙')", "샤를법칙"],
+          ["지구의 대기에 의한 압력은?", "대기압"],
+          ["0℃(도씨)는 몇 K(캘빈)인가?(단위 없이 숫자(정수)만)", "273"],
+          ["일정한 온도에서 용기 밖에 가해지는 압력이 작아질 때 기체 입자 크기는 (증가/일정/감소) 중 어떻게 되는가?", "일정"],
+          ["일정한 온도에서 용기 밖에 가해지는 압력이 커질 때 용기 안 기체의 압력은 (증가/일정/감소) 중 어떻게 되는가?", "증가"],
+          ["일정한 압력에서 용기 안에 들어 있는 기체의 온도가 낮아질 때 기체 입자의 운동 속도는 (증가/일정/감소) 중 어떻게 되는가?", "감소"],
+          ["일정한 압력에서 용기 안에 들어 있는 기체의 온도가 높아질 때 기체 입자 사이의 거리는 (증가/일정/감소) 중 어떻게 되는가?", "증가"],
+          ["잠수부가 내뿜는 공기 방울은 수면 위로 올라올수록 크기가 (증가/일정/감소) 중 어떻게 되는가?", "증가"],
+          ["자전거 바퀴와 연결한 공기 펌프를 누르면 압력이 (증가/일정/감소) 중 어떻게 되는가?", "증가"]
+        ]
+      },
+      u7: {
+        name: "7단원 · 태양계",
+        mcq: [
+          ["목성형 행성에 속하지 않는 것은?", ["목성", "토성", "명왕성", "천왕성"], 2],
+          ["지구형 행성의 특징으로 옳은 것은?", ["질량이 크다", "위성이 많다", "크기가 크다", "단단한 암석으로 이루어져 있다"], 3],
+          ["흑점이 태양 표면에서 어둡게 보이는 이유는?", ["구멍이 뚫려서", "주변보다 온도가 낮아서", "물체가 가려서", "자기장이 없어서"], 1],
+          ["흑점 개수가 많을 때 지구에 일어날 수 있는 일로 옳지 않은 것은?", ["장거리 무선 통신이 두절 된다", "전력 시설이 고장 나서 정전이 일어난다", "오로라 발생이 감소한다", "태양에서 나오는 방사선이 강해진다"], 2],
+          ["태양의 연주 운동에 대한 설명으로 옳은 것은?", ["지구의 자전 때문에 발생한다", "지구에서 볼 때 태양이 시계 반대 방향으로 이동하는 것처럼 보인다", "태양이 1년에 두 바퀴씩 지구를 도는 것처럼 보인다.", "우리나라에선 매일 동쪽하늘에서 태양이 떠오르는 것처럼 보인다"], 1],
+          ["소행성대가 주로 위치한 궤도의 사이는?", ["수성과 금성 사이", "지구와 화성 사이", "화성과 목성 사이", "토성과 천왕성 사이"], 2],
+          ["일식이 일어날 때 태양, 달, 지구의 위치 순서로 옳은 것은?", ["태양-지구-달", "지구-달-태양", "달-태양-지구", "달-지구-태양"], 1],
+          ["개기월식 때 달의 모습으로 옳은 것은?", ["완전히 사라져 보이지 않는다", "푸른색 띠가 생긴다", "어두워지면서 붉게 보인다", "보름달 모양으로 빛난다"], 2],
+          ["월식에 대한 설명으로 옳은 것은?", ["음력 1일경에 일어난다", "달의 그림자가 지구에 생긴다", "달의 오른쪽부터 가려진다", "지구에서 밤이 되는 모든 지역에서 관측할 수 있다"], 3],
+          ["달의 위상 변화의 원인은?", ["태양, 달, 지구의 위치가 달라져서", "달이 스스로 빛을 내는 부분이 달라져서", "달이 지구 대기권에서 타기 때문에", "달의 고리가 가리기 때문에"], 0]
+        ],
+        short: [
+          ["태양계에서 가장 크고 대적점이 있는 행성은?", "목성"],
+          ["얼음과 먼지로 이루어져 있고 태양과 가까워질 때 꼬리가 나타나는 천체는?", "혜성"],
+          ["큰 유성이 다 타지 못하고 지구 표면에 떨어진 것은?", "운석"],
+          ["태양 활동이 활발할 때 나타나는 폭발적 현상으로 많은 에너지와 물질이 방출되는 것은?", "플레어"],
+          ["태양 반대쪽에 있는 별자리는 한밤중에 어느 쪽 하늘에서 잘 볼 수 있는가?(띄어쓰기 없이 '00하늘'", "남쪽하늘"],
+          ["행성 주변을 공전하는 천체는?", "위성"],
+          ["우리나라에서 달의 왼쪽이 둥근 반달로 보일 때 부르는 달의 위상의 명칭은", "하현달"],
+          ["달이 태양의 일부만 가리는 현상은?(띄어쓰기 없이 작성)", "부분일식"],
+          ["태양의 연주 운동은 지구에서 볼 때 태양이 별자리 사이를 매일 약 몇 도 씩 이동하여 1년 뒤 처음의 자리로 되돌아오는 것처럼 보이는가?(단위 없이 숫자만)", "1"],
+          ["천체의 일주 운동은 천체들이 천구의 북극을 중심으로 원을 그리며 한 시간에 몇 도씩 회전하는가?(단위 없이 숫자만)", "15"]
+        ]
+      }
+    };
+
+    const UNIT_THEMES = {
+      u2: { sky: "#38bdf8", ground: "#22c55e", dirt: "#713f12", label: "2단원 · 생물 섬" },
+      u3: { sky: "#fb923c", ground: "#ea580c", dirt: "#431407", label: "3단원 · 열 협곡" },
+      u4: { sky: "#7dd3fc", ground: "#e0f2fe", dirt: "#0369a1", label: "4단원 · 상태 하늘" },
+      u6: { sky: "#60a5fa", ground: "#facc15", dirt: "#92400e", label: "6단원 · 기압 사막" },
+      u7: { sky: "#0f172a", ground: "#6366f1", dirt: "#312e81", label: "7단원 · 태양계" }
+    };
+
+    const CHOSUNG = [
+      "ㄱ", "ㄲ", "ㄴ", "ㄷ", "ㄸ", "ㄹ", "ㅁ", "ㅂ", "ㅃ",
+      "ㅅ", "ㅆ", "ㅇ", "ㅈ", "ㅉ", "ㅊ", "ㅋ", "ㅌ", "ㅍ", "ㅎ"
+    ];
+    function getChosung(text) {
+      return [...String(text || "")].map(ch => {
+        const code = ch.charCodeAt(0);
+        if (code >= 0xac00 && code <= 0xd7a3) {
+          return CHOSUNG[Math.floor((code - 0xac00) / 588)];
+        }
+        return ch;
+      }).join("");
+    }
+    function normalizeExact(s) {
+      return String(s || "").trim().replace(/\s+/g, " ");
+    }
+
+    let audioCtx = null;
+    function ensureAudio() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+    }
+    function playTone(freq, dur, type = "square", gainVal = 0.06) {
+      if (!audioCtx) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.value = freq;
+      gain.gain.value = gainVal;
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + dur);
+    }
+    const SFX = {
+      click: () => playTone(520, 0.07, "square", 0.05),
+      correct: () => { playTone(660, 0.09, "triangle", 0.08); setTimeout(() => playTone(880, 0.14, "triangle", 0.08), 80); },
+      wrong: () => { playTone(220, 0.16, "sawtooth", 0.06); },
+      death: () => { playTone(190, 0.18, "sawtooth", 0.08); setTimeout(() => playTone(120, 0.25, "sawtooth", 0.08), 140); },
+      unitSuccess: () => {
+        [587, 784, 988, 1175].forEach((f, i) => setTimeout(() => playTone(f, 0.14, "triangle", 0.08), i * 85));
+      },
+      victory: () => {
+        [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 0.18, "triangle", 0.09), i * 110));
+      }
+    };
+
+    function seededRandom(seedStr) {
+      let h = 2166136261 >>> 0;
+      for (let i = 0; i < seedStr.length; i++) {
+        h ^= seedStr.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return () => {
+        h += 0x6d2b79f5;
+        let t = Math.imul(h ^ (h >>> 15), 1 | h);
+        t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function shuffleArray(arr, rand) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(rand() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function buildUnits(seedKey) {
+      const rand = seededRandom(seedKey);
+      const out = {};
+      UNIT_ORDER.forEach(uid => {
+        const bank = RAW_BANK[uid];
+        const mcqPool = shuffleArray(bank.mcq, rand).slice(0, 5).map((item, i) => ({
+          id: `${uid}_mcq_${i}`,
+          type: "mcq",
+          q: item[0],
+          choices: item[1],
+          ans: item[2],
+          coord: STATION_COORDS[i]
+        }));
+        const shortPool = shuffleArray(bank.short, rand).slice(0, 5).map((item, i) => ({
+          id: `${uid}_short_${i}`,
+          type: "short",
+          q: item[0],
+          answer: item[1],
+          coord: STATION_COORDS[5 + i]
+        }));
+        out[uid] = {
+          id: uid,
+          name: bank.name,
+          password: UNIT_PASSWORDS[uid],
+          questions: [...mcqPool, ...shortPool]
+        };
+      });
+      return out;
+    }
+
+    let student = { id: "", name: "" };
+    let units = {};
+    let activeUnit = "u2";
+    let solved = {};
+    let lives = {};
+    let unlockedCodes = {};
+    let shortWrongCount = {};
+    let shortAnswers = {};
+    let score = 0;
+    let runStartMs = 0;
+    let finalElapsedSec = null;
+    let timerInterval = null;
+    let phraseSolved = false;
+    let victoryShown = false;
+    let unitSuccessBanner = { active: false, unitId: "", startMs: 0 };
+
+    let cam = { x: 0, y: 0 };
+    let player = { x: 150, y: 179, vx: 0, vy: 0, onGround: false, facing: 1, tx: null, ty: null };
+    let keys = { left: false, right: false, up: false, down: false, jump: false };
+    let modalCooldownUntil = 0;
+    let popAnim = { active: false, x: 0, y: 0, t: 0 };
+
+    const canvas = document.getElementById("worldCanvas");
+    const ctx = canvas.getContext("2d");
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+    function getElapsedSec() {
+      if (finalElapsedSec !== null) return finalElapsedSec;
+      return Math.max(0, Math.floor((performance.now() - runStartMs) / 1000));
+    }
+    function isUnitFrozen(uid) {
+      return Boolean(unlockedCodes[uid]);
+    }
+    function allUnitsComplete() {
+      return UNIT_ORDER.every(uid => Boolean(unlockedCodes[uid]));
+    }
+    function normalizePhrase(str) {
+      return str.trim().replace(/\s+/g, " ");
+    }
+
+    function showBanner(msg) {
+      const el = document.getElementById("deathBanner");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+    }
+    function hideBanner() { document.getElementById("deathBanner").classList.add("hidden"); }
+
+    function showToast(msg) {
+      const el = document.getElementById("statusToast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+    }
+
+    function respawnOnStartPlatform() {
+      player.x = 150; player.y = 179; player.vx = 0; player.vy = 0; player.onGround = false; player.tx = null;
+    }
+
+    function triggerJump() {
+      if (isUnitFrozen(activeUnit)) return;
+      ensureAudio();
+      if (player.onGround) {
+        player.vy = -13.2;
+        player.onGround = false;
+        player.tx = null;
+        player.ty = null;
+        SFX.click();
+      }
+    }
+
+    function checkUnitCompletion(uid) {
+      const done = (solved[uid] || []).every(Boolean);
+      if (done && !unlockedCodes[uid]) {
+        unlockedCodes[uid] = units[uid].password;
+        player.vx = 0;
+        player.vy = 0;
+        player.tx = null;
+        keys = { left: false, right: false, up: false, down: false, jump: false };
+        hideBanner();
+        unitSuccessBanner = { active: true, unitId: uid, startMs: performance.now() };
+        SFX.unitSuccess();
+        showToast(`${units[uid].name} SUCCESS! 비밀번호 [${unlockedCodes[uid]}]가 해금되었고 이 단원은 마무리되었습니다.`);
+
+        if (allUnitsComplete() && !phraseSolved) {
+          document.getElementById("phrasePanel").classList.remove("hidden");
+          document.getElementById("phraseMsg").style.color = "#fde047";
+          document.getElementById("phraseMsg").textContent =
+            "다섯 단원의 비밀번호가 모두 모였습니다! 아래에 최종 문장을 입력하세요. (타이머 계속 진행 중)";
+        }
+      }
+    }
+
+    function verifyFinalPhrase() {
+      if (!allUnitsComplete() || phraseSolved) return;
+      const typed = normalizePhrase(document.getElementById("finalPhraseInput").value);
+      const msgEl = document.getElementById("phraseMsg");
+      if (typed === TARGET_PHRASE) {
+        phraseSolved = true;
+        finalElapsedSec = getElapsedSec();
+        clearInterval(timerInterval);
+        updateHud();
+        msgEl.style.color = "#34d399";
+        msgEl.textContent = `정답입니다! 최종 기록 시간 ${formatTime(finalElapsedSec)}에 정지되었습니다.`;
+        document.getElementById("submitLogBtn").disabled = false;
+        document.getElementById("submitLogBtn").textContent = "기록 제출";
+        SFX.victory();
+        openVictoryOverlay();
+      } else {
+        SFX.wrong();
+        msgEl.style.color = "#fca5a5";
+        msgEl.textContent = "다시 입력하세요. 전체 기록 시간은 계속 흐르고 있습니다.";
+      }
+    }
+
+    function openVictoryOverlay() {
+      victoryShown = true;
+      document.getElementById("victorySummary").textContent =
+        `${student.id} ${student.name} · 최종 기록 시간 ${formatTime(getElapsedSec())} · 점수 ${score}점`;
+      const box = document.getElementById("victoryCodes");
+      box.innerHTML = "";
+      UNIT_ORDER.forEach(uid => {
+        const pill = document.createElement("span");
+        pill.className = "code-pill";
+        pill.textContent = `${units[uid].name}: ${unlockedCodes[uid]}`;
+        box.appendChild(pill);
+      });
+      document.getElementById("victoryOverlay").classList.remove("hidden");
+    }
+
+    function handleFallDeath() {
+      if (isUnitFrozen(activeUnit)) return;
+      SFX.death();
+      lives[activeUnit] = Math.max(0, (lives[activeUnit] ?? MAX_LIVES) - 1);
+      if (lives[activeUnit] === 0) {
+        const prevSolvedCount = (solved[activeUnit] || []).filter(Boolean).length;
+        score = Math.max(0, score - prevSolvedCount * 10);
+        solved[activeUnit] = Array(10).fill(false);
+        unlockedCodes[activeUnit] = "";
+        lives[activeUnit] = MAX_LIVES;
+        document.getElementById("phrasePanel").classList.add("hidden");
+        showBanner(`${units[activeUnit].name} 생명이 0이 되어 문제를 처음부터 다시 풀어야 합니다! (생명 ${MAX_LIVES}회 재지급)`);
+      } else {
+        showBanner(`추락했습니다! ${units[activeUnit].name} 남은 생명: ${lives[activeUnit]}/${MAX_LIVES}`);
+      }
+      respawnOnStartPlatform();
+      renderUnitGrid();
+      updateHud();
+    }
+
+    function renderUnitGrid() {
+      const grid = document.getElementById("unitGrid");
+      grid.innerHTML = "";
+      UNIT_ORDER.forEach(uid => {
+        const cnt = (solved[uid] || []).filter(Boolean).length;
+        const code = unlockedCodes[uid] || "";
+        const slot = document.createElement("div");
+        slot.className = "unit-slot" + (uid === activeUnit ? " active" : "") + (code ? " completed" : "");
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "unit-btn";
+        btn.textContent = `${units[uid].name} · ${cnt}/10문제`;
+        btn.onclick = () => {
+          activeUnit = uid;
+          keys = { left: false, right: false, up: false, down: false, jump: false };
+          hideBanner();
+          if (!isUnitFrozen(uid)) respawnOnStartPlatform();
+          renderUnitGrid();
+          updateHud();
+        };
+
+        const pw = document.createElement("div");
+        pw.className = "pw-box";
+        pw.innerHTML = `<span>${code ? "SUCCESS" : "비밀번호"}</span><span class="pw-code ${code ? "unlocked" : ""}">${code || "미해금"}</span>`;
+
+        slot.appendChild(btn);
+        slot.appendChild(pw);
+        grid.appendChild(slot);
+      });
+    }
+
+    function updateHud() {
+      const arr = solved[activeUnit] || [];
+      const done = arr.filter(Boolean).length;
+      const lv = lives[activeUnit] ?? MAX_LIVES;
+      const codeCount = UNIT_ORDER.filter(u => unlockedCodes[u]).length;
+      document.getElementById("playerBadge").textContent = `${student.id} ${student.name}`;
+      document.getElementById("timerBadge").textContent = `시간: ${formatTime(getElapsedSec())}${phraseSolved ? " (정지)" : ""}`;
+      document.getElementById("livesBadge").textContent = `생명: ${"♥".repeat(lv)}${"♡".repeat(Math.max(0, MAX_LIVES - lv))} (${lv}/${MAX_LIVES})`;
+      document.getElementById("progressBadge").textContent = `진행: ${done}/10 · 암호 ${codeCount}/5`;
+      document.getElementById("scoreBadge").textContent = `점수: ${score}`;
+    }
+
+    function nearestStation() {
+      const qs = units[activeUnit].questions;
+      let bestIdx = 0;
+      let bestDist = Infinity;
+      qs.forEach((q, i) => {
+        const d = Math.hypot(player.x - q.coord.x, player.y - q.coord.y);
+        if (d < bestDist) { bestDist = d; bestIdx = i; }
+      });
+      return { index: bestIdx, dist: bestDist };
+    }
+
+    function renderShortHintText(q) {
+      const wrongCnt = shortWrongCount[q.id] || 0;
+      if (wrongCnt === 0) return "";
+      if (wrongCnt === 1) return `힌트: ${[...q.answer].length}글자`;
+      return `힌트: 초성 ${getChosung(q.answer)}`;
+    }
+
+    function openStationModal(idx) {
+      if (isUnitFrozen(activeUnit)) return;
+      const q = units[activeUnit].questions[idx];
+      const kindLabel = q.type === "short" ? "단답형" : "선택형";
+      document.getElementById("qMeta").textContent = `${units[activeUnit].name} · ${idx + 1}번 (${kindLabel} · ${q.coord.room})`;
+      document.getElementById("qText").textContent = q.q;
+      document.getElementById("qFeedback").textContent = "";
+      const choicesEl = document.getElementById("qChoices");
+      choicesEl.innerHTML = "";
+
+      if (q.type === "short") {
+        const box = document.createElement("div");
+        box.className = "short-box";
+
+        const input = document.createElement("input");
+        input.className = "short-input";
+        input.placeholder = "정확한 단어를 입력하세요 (오타 불가)";
+        input.autocomplete = "off";
+        input.value = shortAnswers[q.id]?.lastInput || "";
+
+        const hintEl = document.createElement("div");
+        hintEl.className = "short-hint";
+        hintEl.textContent = renderShortHintText(q);
+
+        const submitBtn = document.createElement("button");
+        submitBtn.type = "button";
+        submitBtn.className = "ok";
+        submitBtn.textContent = "정답 확인";
+
+        const checkShort = () => {
+          const typed = normalizeExact(input.value);
+          const expected = normalizeExact(q.answer);
+          if (!typed) {
+            document.getElementById("qFeedback").style.color = "var(--warn)";
+            document.getElementById("qFeedback").textContent = "단어를 입력해 주세요.";
+            return;
+          }
+          if (typed === expected) {
+            shortAnswers[q.id] = { unit: activeUnit, num: idx + 1, question: q.q, answer: typed, correct: true };
+            if (!solved[activeUnit][idx]) {
+              solved[activeUnit][idx] = true;
+              score += 10;
+            }
+            SFX.correct();
+            document.getElementById("qFeedback").style.color = "var(--ok)";
+            document.getElementById("qFeedback").textContent = "정답! 다음 발판으로 이동해 보세요.";
+            checkUnitCompletion(activeUnit);
+            renderUnitGrid();
+            updateHud();
+            setTimeout(() => document.getElementById("qModal").classList.add("hidden"), 600);
+          } else {
+            shortWrongCount[q.id] = (shortWrongCount[q.id] || 0) + 1;
+            shortAnswers[q.id] = { unit: activeUnit, num: idx + 1, question: q.q, lastInput: typed, correct: false };
+            SFX.wrong();
+            hintEl.textContent = renderShortHintText(q);
+            document.getElementById("qFeedback").style.color = "var(--bad)";
+            document.getElementById("qFeedback").textContent = "오답입니다. 다시 입력하세요.";
+          }
+        };
+
+        submitBtn.onclick = checkShort;
+        input.addEventListener("keydown", e => { if (e.key === "Enter") checkShort(); });
+        box.appendChild(input);
+        box.appendChild(hintEl);
+        box.appendChild(submitBtn);
+        choicesEl.appendChild(box);
+      } else {
+        q.choices.forEach((choice, cIdx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "choice-btn";
+          btn.textContent = `${cIdx + 1}. ${choice}`;
+          btn.onclick = () => {
+            const allBtns = [...choicesEl.querySelectorAll("button")];
+            allBtns.forEach(b => (b.disabled = true));
+            if (cIdx === q.ans) {
+              btn.classList.add("correct");
+              if (!solved[activeUnit][idx]) {
+                solved[activeUnit][idx] = true;
+                score += 10;
+              }
+              SFX.correct();
+              document.getElementById("qFeedback").style.color = "var(--ok)";
+              document.getElementById("qFeedback").textContent = "정답! 다음 발판으로 이동해 보세요.";
+              checkUnitCompletion(activeUnit);
+              renderUnitGrid();
+              updateHud();
+              setTimeout(() => document.getElementById("qModal").classList.add("hidden"), 600);
+            } else {
+              btn.classList.add("wrong");
+              SFX.wrong();
+              document.getElementById("qFeedback").style.color = "var(--bad)";
+              document.getElementById("qFeedback").textContent = "오답입니다. 다시 도전해 보세요.";
+              setTimeout(() => { allBtns.forEach(b => (b.disabled = false)); }, 650);
+            }
+          };
+          choicesEl.appendChild(btn);
+        });
+      }
+      document.getElementById("qModal").classList.remove("hidden");
+    }
+
+    function drawUnitProps(unitId, nowMs) {
+      if (unitId === "u2") {
+        [130, 460, 1180].forEach((tx, i) => {
+          const baseY = i === 2 ? 525 : 205;
+          ctx.fillStyle = "#78350f"; ctx.fillRect(tx - 6, baseY - 46, 12, 46);
+          ctx.fillStyle = "#16a34a"; ctx.beginPath(); ctx.arc(tx, baseY - 58, 26, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#4ade80"; ctx.beginPath(); ctx.arc(tx - 10, baseY - 64, 12, 0, Math.PI * 2); ctx.fill();
+        });
+      } else if (unitId === "u3") {
+        [220, 820, 1240].forEach((rx, i) => {
+          const baseY = i === 0 ? 205 : (i === 1 ? 390 : 525);
+          ctx.fillStyle = "#9a3412"; ctx.fillRect(rx - 22, baseY - 68, 44, 68);
+          ctx.fillStyle = "#f97316"; ctx.fillRect(rx - 8, baseY - 56, 16, 48);
+        });
+      } else if (unitId === "u4") {
+        [180, 740, 1280].forEach((cx, i) => {
+          const baseY = i === 2 ? 525 : 205;
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath(); ctx.arc(cx, baseY - 12, 22, 0, Math.PI * 2); ctx.arc(cx + 22, baseY - 18, 26, 0, Math.PI * 2); ctx.arc(cx + 46, baseY - 10, 20, 0, Math.PI * 2); ctx.fill();
+        });
+      } else if (unitId === "u6") {
+        ctx.strokeStyle = "#d97706"; ctx.lineWidth = 14;
+        ctx.beginPath(); ctx.arc(380, 205, 65, Math.PI, 0); ctx.stroke();
+        ctx.strokeStyle = "rgba(255,255,255,0.55)"; ctx.lineWidth = 2.5;
+        for (let i = 0; i < 4; i++) {
+          const wx = ((nowMs * 0.22 + i * 360) % WORLD.w);
+          ctx.beginPath(); ctx.moveTo(wx, 110 + i * 95); ctx.lineTo(wx + 90, 110 + i * 95); ctx.stroke();
+        }
+      } else if (unitId === "u7") {
+        ctx.fillStyle = "#fef08a";
+        for (let i = 0; i < 36; i++) {
+          ctx.fillRect((i * 137) % WORLD.w, 30 + ((i * 73) % 290), (i % 3) + 2, (i % 3) + 2);
+        }
+        ctx.fillStyle = "#f59e0b"; ctx.beginPath(); ctx.arc(920, 115, 30, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#fde68a"; ctx.lineWidth = 6; ctx.beginPath(); ctx.ellipse(920, 115, 56, 14, -0.25, 0, Math.PI * 2); ctx.stroke();
+      }
+    }
+
+    function drawPixelBox(x, y, w, h, fill, border) {
+      ctx.fillStyle = fill; ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+      ctx.strokeStyle = border; ctx.lineWidth = 3;
+      ctx.strokeRect(Math.round(x) + 1, Math.round(y) + 1, Math.round(w) - 2, Math.round(h) - 2);
+    }
+
+    function drawQuestionBadge(x, y, idx, isSolved, isNear, nowMs) {
+      const bob = isSolved ? 0 : Math.sin(nowMs * 0.006 + idx) * 4;
+      const bx = x - 22, by = y - 22 + bob;
+      drawPixelBox(bx, by, 44, 44, isSolved ? "#10b981" : (isNear ? "#facc15" : "#2563eb"), "#ffffff");
+      ctx.fillStyle = isNear && !isSolved ? "#0f172a" : "#ffffff";
+      ctx.font = "900 22px monospace"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(isSolved ? "✓" : "?", x, by + 23);
+    }
+
+    function drawPixelCharacter(x, y, themeColor, moving, nowMs) {
+      const step = moving ? Math.sin(nowMs * 0.025) * 4 : 0;
+      const px = Math.round(x), py = Math.round(y);
+      ctx.fillStyle = "#1e293b";
+      ctx.fillRect(px - 10, py + 12 + step * 0.4, 8, 14);
+      ctx.fillRect(px + 2, py + 12 - step * 0.4, 8, 14);
+      ctx.fillStyle = "#f8fafc"; ctx.fillRect(px - 13, py - 4, 26, 17);
+      ctx.fillStyle = themeColor; ctx.fillRect(px - 5, py - 4, 10, 17);
+      ctx.fillStyle = "#fde68a"; ctx.fillRect(px - 12, py - 24, 24, 20);
+      ctx.fillStyle = "#0f172a"; ctx.fillRect(px - 13, py - 28, 26, 8);
+      ctx.fillRect(px - 7 + player.facing * 2, py - 16, 4, 5);
+      ctx.fillRect(px + 3 + player.facing * 2, py - 16, 4, 5);
+    }
+
+    function drawUnitSuccessOverlay(nowMs, unitId) {
+      if (!unitSuccessBanner.active || unitSuccessBanner.unitId !== unitId) return;
+      const age = nowMs - unitSuccessBanner.startMs;
+      const pulse = 1 + Math.sin(nowMs * 0.012) * 0.04;
+      ctx.save();
+      ctx.fillStyle = "rgba(2, 6, 23, 0.45)";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      for (let i = 0; i < 24; i++) {
+        const ang = (i / 24) * Math.PI * 2 + nowMs * 0.0012;
+        const rad = 110 + ((age * 0.08 + i * 19) % 130);
+        const sx = canvas.width / 2 + Math.cos(ang) * rad;
+        const sy = canvas.height / 2 + Math.sin(ang) * (rad * 0.52);
+        ctx.fillStyle = i % 2 === 0 ? "#fde047" : "#34d399";
+        ctx.fillRect(sx - 4, sy - 4, 8, 8);
+      }
+
+      ctx.translate(canvas.width / 2, canvas.height / 2);
+      ctx.scale(pulse, pulse);
+      drawPixelBox(-220, -76, 440, 152, "rgba(6, 78, 59, 0.95)", "#fde047");
+      ctx.fillStyle = "#fde047";
+      ctx.font = "900 54px monospace";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("SUCCESS", 0, -14);
+      ctx.fillStyle = "#ecfdf5";
+      ctx.font = "800 18px sans-serif";
+      ctx.fillText(`${units[unitId].name} 완료 · 비밀번호 "${unlockedCodes[unitId]}"`, 0, 42);
+      ctx.restore();
+    }
+
+    function drawWorld() {
+      ctx.imageSmoothingEnabled = false;
+      const nowMs = performance.now();
+      const u = units[activeUnit];
+      const th = UNIT_THEMES[u.id] || UNIT_THEMES.u2;
+      const platforms = UNIT_PLATFORMS[u.id] || UNIT_PLATFORMS.u2;
+      const frozen = isUnitFrozen(u.id);
+
+      cam.x = Math.max(0, Math.min(WORLD.w - canvas.width, player.x - canvas.width / 2));
+      cam.y = Math.max(0, Math.min(WORLD.h - canvas.height, player.y - canvas.height / 2));
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.save();
+      ctx.translate(-cam.x, -cam.y);
+
+      ctx.fillStyle = th.sky; ctx.fillRect(0, 0, WORLD.w, WORLD.h);
+      ctx.fillStyle = "rgba(127, 29, 29, 0.55)"; ctx.fillRect(0, WORLD.h - 26, WORLD.w, 26);
+      drawUnitProps(u.id, nowMs);
+
+      platforms.forEach(p => {
+        ctx.fillStyle = th.dirt; ctx.fillRect(p.x, p.y + 12, p.w, p.h - 12);
+        ctx.fillStyle = th.ground; ctx.fillRect(p.x, p.y, p.w, 13);
+        ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 2; ctx.strokeRect(p.x, p.y, p.w, p.h);
+      });
+
+      const unlocked = Boolean(unlockedCodes[activeUnit]);
+      drawPixelBox(WORLD.w - 142, 335, 118, 190, unlocked ? "#059669" : "#334155", unlocked ? "#fde047" : "#94a3b8");
+      ctx.fillStyle = "#ffffff"; ctx.font = "900 16px monospace"; ctx.textAlign = "center";
+      ctx.fillText("FINISH", WORLD.w - 83, 368);
+      ctx.font = "bold 12px sans-serif";
+      ctx.fillText(unlocked ? "SUCCESS" : "10문제 필요", WORLD.w - 83, 405);
+      ctx.font = "900 20px sans-serif";
+      ctx.fillStyle = unlocked ? "#fde047" : "#94a3b8";
+      ctx.fillText(unlocked ? unlockedCodes[activeUnit] : "LOCKED", WORLD.w - 83, 448);
+
+      const near = nearestStation();
+      u.questions.forEach((q, i) => {
+        drawQuestionBadge(q.coord.x, q.coord.y, i, solved[activeUnit][i], !frozen && i === near.index && near.dist < 75, nowMs);
+      });
+
+      if (popAnim.active) {
+        const r = Math.min(48, (nowMs - popAnim.t) * 0.18);
+        ctx.strokeStyle = "#fde047"; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(popAnim.x, popAnim.y, r, 0, Math.PI * 2); ctx.stroke();
+        if (nowMs - popAnim.t > 280) popAnim.active = false;
+      }
+
+      drawPixelCharacter(player.x, player.y, th.ground, !frozen && Math.abs(player.vx) > 0.4, nowMs);
+      ctx.restore();
+
+      drawPixelBox(14, 14, 310, 28, "rgba(15,23,42,0.85)", frozen ? "#10b981" : "#38bdf8");
+      ctx.fillStyle = "#e0f2fe"; ctx.font = "bold 12px sans-serif"; ctx.textAlign = "left";
+      ctx.fillText(
+        frozen
+          ? `${th.label} · SUCCESS (암호: ${unlockedCodes[activeUnit]})`
+          : `${th.label} · 생명 ${lives[activeUnit]}/${MAX_LIVES} · ${formatTime(getElapsedSec())}`,
+        24,
+        32
+      );
+
+      const mmW = 160, mmH = 64, mx = canvas.width - mmW - 14, my = 14;
+      drawPixelBox(mx, my, mmW, mmH, "rgba(8,13,26,0.85)", "rgba(255,255,255,0.35)");
+      u.questions.forEach((q, i) => {
+        ctx.fillStyle = solved[activeUnit][i] ? "#34d399" : "#facc15";
+        ctx.fillRect(mx + (q.coord.x / WORLD.w) * mmW - 3, my + (q.coord.y / WORLD.h) * mmH - 3, 6, 6);
+      });
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(mx + (player.x / WORLD.w) * mmW - 3, my + (player.y / WORLD.h) * mmH - 3, 6, 6);
+
+      drawUnitSuccessOverlay(nowMs, u.id);
+    }
+
+    function loop() {
+      if (!document.getElementById("gameArea").classList.contains("hidden")) {
+        const modalOpen = !document.getElementById("qModal").classList.contains("hidden");
+        const frozen = isUnitFrozen(activeUnit);
+
+        if (!frozen && !victoryShown) {
+          const platforms = UNIT_PLATFORMS[activeUnit] || UNIT_PLATFORMS.u2;
+          const speed = 5.2;
+          player.vx = 0;
+
+          if (!modalOpen) {
+            if (keys.left) { player.vx = -speed; player.facing = -1; player.tx = null; }
+            if (keys.right) { player.vx = speed; player.facing = 1; player.tx = null; }
+            if (keys.up || keys.jump) triggerJump();
+            if (player.vx === 0 && player.tx !== null) {
+              const dx = player.tx - player.x;
+              if (Math.abs(dx) > 6) { player.vx = Math.sign(dx) * speed; player.facing = Math.sign(dx); }
+              else { player.tx = null; }
+            }
+          }
+
+          const prevBottom = player.y + 26;
+          player.x = Math.max(40, Math.min(WORLD.w - 40, player.x + player.vx));
+          player.vy = Math.min(15, player.vy + 0.62);
+          player.y += player.vy;
+          player.onGround = false;
+
+          for (const p of platforms) {
+            const withinX = player.x >= p.x - 8 && player.x <= p.x + p.w + 8;
+            const nextBottom = player.y + 26;
+            if (withinX && player.vy >= 0 && prevBottom <= p.y + 14 && nextBottom >= p.y) {
+              player.y = p.y - 26; player.vy = 0; player.onGround = true;
+            }
+          }
+
+          if (player.y > WORLD.h - 24) handleFallDeath();
+
+          const nowMs = performance.now();
+          if (!modalOpen && !player.onGround && nowMs > modalCooldownUntil) {
+            const u = units[activeUnit];
+            const headY = player.y - 28;
+            const hitIdx = u.questions.findIndex(q => Math.abs(player.x - q.coord.x) < 36 && Math.abs(headY - q.coord.y) < 34);
+            if (hitIdx !== -1) {
+              modalCooldownUntil = nowMs + 900;
+              popAnim = { active: true, x: u.questions[hitIdx].coord.x, y: u.questions[hitIdx].coord.y, t: nowMs };
+              openStationModal(hitIdx);
+            }
+          }
+        }
+
+        const near = nearestStation();
+        const kindTag = near.index < 5 ? "선택형" : "단답형";
+        document.getElementById("nearestText").textContent = frozen
+          ? `${units[activeUnit].name} SUCCESS · 비밀번호: ${unlockedCodes[activeUnit]}`
+          : `가장 가까운 ?: ${near.index + 1}번(${kindTag}) · 점프(W/↑/Space)+이동으로 건너세요`;
+        drawWorld();
+      }
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+
+    document.getElementById("soundTestBtn").onclick = () => { ensureAudio(); SFX.correct(); };
+    document.getElementById("startBtn").onclick = () => {
+      const id = document.getElementById("studentIdInput").value.trim();
+      const name = document.getElementById("studentNameInput").value.trim();
+      if (!id || !name) {
+        document.getElementById("introMsg").textContent = "학번과 이름을 모두 입력해 주세요.";
+        return;
+      }
+      ensureAudio();
+      SFX.click();
+      student = { id, name };
+      units = buildUnits(`${id}_${name}`);
+      solved = {}; lives = {}; unlockedCodes = {}; shortWrongCount = {}; shortAnswers = {};
+      UNIT_ORDER.forEach(uid => {
+        solved[uid] = Array(10).fill(false);
+        lives[uid] = MAX_LIVES;
+        unlockedCodes[uid] = "";
+      });
+      score = 0;
+      activeUnit = "u2";
+      phraseSolved = false;
+      victoryShown = false;
+      unitSuccessBanner = { active: false, unitId: "", startMs: 0 };
+      finalElapsedSec = null;
+      runStartMs = performance.now();
+      clearInterval(timerInterval);
+      timerInterval = setInterval(updateHud, 1000);
+
+      document.getElementById("finalPhraseInput").value = "";
+      document.getElementById("phraseMsg").textContent = "";
+      document.getElementById("phrasePanel").classList.add("hidden");
+      document.getElementById("submitLogBtn").disabled = true;
+      document.getElementById("submitLogBtn").textContent = "기록 제출 (최종 암호 후 활성)";
+      hideBanner();
+      document.getElementById("statusToast").classList.add("hidden");
+      respawnOnStartPlatform();
+      renderUnitGrid();
+      updateHud();
+      document.getElementById("introArea").classList.add("hidden");
+      document.getElementById("gameArea").classList.remove("hidden");
+    };
+
+    document.getElementById("checkPhraseBtn").onclick = verifyFinalPhrase;
+    document.getElementById("finalPhraseInput").addEventListener("keydown", e => {
+      if (e.key === "Enter") verifyFinalPhrase();
+    });
+    document.getElementById("closeModalBtn").onclick = () => document.getElementById("qModal").classList.add("hidden");
+    document.getElementById("jumpBtn").onclick = triggerJump;
+    document.getElementById("victoryCloseBtn").onclick = () => document.getElementById("victoryOverlay").classList.add("hidden");
+
+    const bindHold = (id, keyName) => {
+      const el = document.getElementById(id);
+      const down = e => { if (isUnitFrozen(activeUnit)) return; e.preventDefault(); keys[keyName] = true; };
+      const up = () => { keys[keyName] = false; };
+      el.addEventListener("pointerdown", down);
+      el.addEventListener("pointerup", up);
+      el.addEventListener("pointerleave", up);
+      el.addEventListener("pointercancel", up);
+    };
+    bindHold("leftBtn", "left");
+    bindHold("rightBtn", "right");
+
+    canvas.addEventListener("click", e => {
+      if (isUnitFrozen(activeUnit)) return;
+      const rect = canvas.getBoundingClientRect();
+      const wx = ((e.clientX - rect.left) / rect.width) * canvas.width + cam.x;
+      player.tx = wx;
+      player.facing = wx >= player.x ? 1 : -1;
+    });
+
+    window.addEventListener("keydown", e => {
+      if (!document.getElementById("qModal").classList.contains("hidden")) return;
+      if (document.activeElement === document.getElementById("finalPhraseInput")) return;
+      if (isUnitFrozen(activeUnit)) return;
+      if (["ArrowLeft", "KeyA"].includes(e.code)) keys.left = true;
+      if (["ArrowRight", "KeyD"].includes(e.code)) keys.right = true;
+      if (["ArrowUp", "KeyW", "Space"].includes(e.code)) {
+        e.preventDefault();
+        keys.jump = true;
+        triggerJump();
+      }
+    });
+    window.addEventListener("keyup", e => {
+      if (["ArrowLeft", "KeyA"].includes(e.code)) keys.left = false;
+      if (["ArrowRight", "KeyD"].includes(e.code)) keys.right = false;
+      if (["ArrowUp", "KeyW", "Space"].includes(e.code)) keys.jump = false;
+    });
+
+    async function submitRecords() {
+      if (!phraseSolved) return;
+      const elapsedSec = getElapsedSec();
+      const totalSolved = Object.values(solved).flat().filter(Boolean).length;
+      const payload = {
+        timestamp: new Date().toISOString(),
+        studentId: student.id,
+        studentName: student.name,
+        elapsedSec,
+        elapsedFormatted: formatTime(elapsedSec),
+        finalPhrase: TARGET_PHRASE,
+        score,
+        totalSolved,
+        passwords: { ...unlockedCodes },
+        shortAnswers,
+        byUnit: Object.fromEntries(UNIT_ORDER.map(u => [u, solved[u].filter(Boolean).length]))
+      };
+      if (!GAS_WEBAPP_URL) {
+        alert(
+          `제출 데이터 준비 완료 (GAS_WEBAPP_URL 미설정)\n` +
+          `학번/이름: ${student.id} ${student.name}\n` +
+          `최종 문장: ${TARGET_PHRASE}\n` +
+          `총 걸린 시간: ${formatTime(elapsedSec)} (${elapsedSec}초)\n` +
+          `정답: ${totalSolved}/50 · 점수: ${score}`
+        );
+        return;
+      }
+      try {
+        await fetch(GAS_WEBAPP_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        alert("구글 시트에 학번, 이름, 걸린 시간 및 방탈출 기록이 제출되었습니다!");
+      } catch (err) {
+        alert("전송 중 오류가 발생했습니다: " + err.message);
+      }
+    }
+
+    document.getElementById("submitLogBtn").onclick = submitRecords;
+    document.getElementById("victorySubmitBtn").onclick = submitRecords;
+  </script>
+</body>
+</html>
