@@ -789,7 +789,7 @@
     let unitSuccessBanner = { active: false, unitId: "", startMs: 0 };
 
     let cam = { x: 0, y: 0 };
-    let player = { x: 150, y: 179, vx: 0, vy: 0, onGround: false, facing: 1 };
+    let player = { x: 150, y: 179, vx: 0, vy: 0, onGround: false, facing: 1, jumpsUsed: 0, maxJumps: 2 };
     let keys = { left: false, right: false, up: false, down: false, jump: false };
     let modalCooldownUntil = 0;
     let popAnim = { active: false, x: 0, y: 0, t: 0 };
@@ -829,16 +829,18 @@
       el.classList.remove("hidden");
     }
 
-    function respawnOnStartPlatform() {
-      player.x = 150; player.y = 179; player.vx = 0; player.vy = 0; player.onGround = false;
-    }
+   function respawnOnStartPlatform() {
+  player.x = 150; player.y = 179; player.vx = 0; player.vy = 0; player.onGround = false; player.jumpsUsed = 0;
+   }
 
     function triggerJump() {
       if (isUnitFrozen(activeUnit)) return;
       ensureAudio();
-      if (player.onGround) {
-        player.vy = -13.2;
+      if (player.jumpsUsed < player.maxJumps) {
+        const isDoubleJump = player.jumpsUsed === 1;
+        player.vy = isDoubleJump ? -11.5 : -13.2;
         player.onGround = false;
+        player.jumpsUsed += 1;
         SFX.click();
       }
     }
