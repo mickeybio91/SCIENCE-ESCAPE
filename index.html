@@ -1361,53 +1361,99 @@
     document.getElementById("closeModalBtn").onclick = () => document.getElementById("qModal").classList.add("hidden");
     document.getElementById("victoryCloseBtn").onclick = () => document.getElementById("victoryOverlay").classList.add("hidden");
 
-    // 멀티터치 포인터 추적: 이동 + 점프 동시 입력 지원
-    const activeMovePointers = { left: new Set(), right: new Set() };
-    function bindMoveHold(id, keyName) {
+// 갤럭시 탭 크롬 멀티터치 대응: 터치(touch*)와 마우스(mouse*) 분리
+    const activeMoveTouches = { left: new Set(), right: new Set() };
+    let mouseMoveKey = null;
+
+    function syncMoveKeys() {
+      keys.left = activeMoveTouches.left.size > 0 || mouseMoveKey === "left";
+      keys.right = activeMoveTouches.right.size > 0 || mouseMoveKey === "right";
+    }
+
+    function bindMoveButton(id, keyName) {
       const el = document.getElementById(id);
-      const set = activeMovePointers[keyName];
-      const sync = () => { keys[keyName] = set.size > 0; };
-      const down = e => {
+      const bucket = activeMoveTouches[keyName];
+
+      el.addEventListener("touchstart", e => {
         if (isUnitFrozen(activeUnit)) return;
         e.preventDefault();
-        set.add(e.pointerId);
-        if (el.setPointerCapture) {
-          try { el.setPointerCapture(e.pointerId); } catch (_) {}
+        e.stopPropagation();
+        for (const t of e.changedTouches) bucket.add(t.identifier);
+        syncMoveKeys();
+      }, { passive: false });
+
+      const endTouch = e => {
+        e.preventDefault();
+        e.stopPropagation();
+        for (const t of e.changedTouches) bucket.delete(t.identifier);
+        syncMoveKeys();
+      };
+      el.addEventListener("touchend", endTouch, { passive: false });
+      el.addEventListener("touchcancel", endTouch, { passive: false });
+
+      el.addEventListener("mousedown", e => {
+        if (e.button !== 0 || isUnitFrozen(activeUnit)) return;
+        mouseMoveKey = keyName;
+        syncMoveKeys();
+      });
+      window.addEventListener("mouseup", () => {
+        if (mouseMoveKey === keyName) {
+          mouseMoveKey = null;
+          syncMoveKeys();
         }
-        sync();
-      };
-      const release = e => {
-        set.delete(e.pointerId);
-        sync();
-      };
-      el.addEventListener("pointerdown", down);
-      el.addEventListener("pointerup", release);
-      el.addEventListener("pointercancel", release);
-      el.addEventListener("lostpointercapture", release);
+      });
     }
-    bindMoveHold("leftBtn", "left");
-    bindMoveHold("rightBtn", "right");
+
+    bindMoveButton("leftBtn", "left");
+    bindMoveButton("rightBtn", "right");
 
     const jumpBtnEl = document.getElementById("jumpBtn");
-    jumpBtnEl.addEventListener("pointerdown", e => {
+    jumpBtnEl.addEventListener("touchstart", e => {
       if (isUnitFrozen(activeUnit)) return;
       e.preventDefault();
+      e.stopPropagation();
+      keys.jump = true;
+      triggerJump();
+    }, { passive: false });
+
+    const endJumpTouch = e => {
+      e.preventDefault();
+      e.stopPropagation();
+      keys.jump = false;
+    };
+    jumpBtnEl.addEventListener("touchend", endJumpTouch, { passive: false });
+    jumpBtnEl.addEventListener("touchcancel", endJumpTouch, { passive: false });
+
+    jumpBtnEl.addEventListener("mousedown", e => {
+      if (e.button !== 0 || isUnitFrozen(activeUnit)) return;
       keys.jump = true;
       triggerJump();
     });
-    const releaseJump = () => { keys.jump = false; };
-    jumpBtnEl.addEventListener("pointerup", releaseJump);
-    jumpBtnEl.addEventListener("pointercancel", releaseJump);
-    jumpBtnEl.addEventListener("lostpointercapture", releaseJump);
+    window.addEventListener("mouseup", () => { keys.jump = false; });
 
-    // 우클릭 메뉴 차단 (입력 대상이 아닌 영역에서 실수 우클릭 방지)
-    const blockContext = e => {
-      const tag = e.target && e.target.tagName;
-      if (tag === "INPUT" || tag === "TEXTAREA") return;
-      e.preventDefault();
+  // 우클릭 메뉴 차단 (입력칸 제외, 캡처 단계 + 보조 버튼 차단)
+    const isTextInput = target => {
+      if (!target || !target.closest) return false;
+      return Boolean(target.closest("input, textarea, [contenteditable='true']"));
     };
-    document.addEventListener("contextmenu", blockContext);
-    canvas.addEventListener("contextmenu", e => e.preventDefault());
+
+    const blockContext = e => {
+      if (isTextInput(e.target)) return;
+      e.preventDefault();
+      e.stopPropagation();
+    };
+
+    window.addEventListener("contextmenu", blockContext, true);
+    document.addEventListener("contextmenu", blockContext, true);
+    canvas.addEventListener("contextmenu", blockContext, true);
+
+    const blockAuxDown = e => {
+      if (e.button === 2 && !isTextInput(e.target)) {
+        e.preventDefault();
+      }
+    };
+    window.addEventListener("mousedown", blockAuxDown, true);
+    window.addEventListener("pointerdown", blockAuxDown, true);
 
     window.addEventListener("keydown", e => {
       if (!document.getElementById("qModal").classList.contains("hidden")) return;
