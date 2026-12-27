@@ -16,7 +16,17 @@
       --warn: #facc15;
       --bad: #ef4444;
     }
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+    input, textarea {
+      -webkit-user-select: text;
+      user-select: text;
+      -webkit-touch-callout: default;
+    }
     body {
       margin: 0;
       font-family: "Pretendard", "Malgun Gothic", system-ui, sans-serif;
@@ -198,7 +208,7 @@
       border-radius: 14px;
       border: 1px solid var(--border);
       background: #091124;
-      cursor: crosshair;
+      cursor: default;
       image-rendering: pixelated;
     }
     .controls-bar {
@@ -209,8 +219,8 @@
       justify-content: space-between;
       margin-top: 10px;
     }
-    .pad { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-    .pad button { padding: 14px 18px; font-size: 16px; }
+    .pad { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; touch-action: none; }
+    .pad button { padding: 14px 18px; font-size: 16px; touch-action: none; }
 
     .phrase-panel {
       margin-top: 12px;
@@ -448,7 +458,7 @@
   </div>
 
   <script>
-    const GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbwArW8uiQ7bosxHS0ONl6E4qrWiIrmZbUOB07eu527S4L0zjio4Bj4z1fODru-C-c9-/exec";
+    const GAS_WEBAPP_URL = "";
 
     const UNIT_ORDER = ["u2", "u3", "u4", "u6", "u7"];
     const UNIT_PASSWORDS = {
@@ -578,7 +588,7 @@
           ["목욕탕 거울에 김이 서릴 때 일어나는 상태 변화는?", ["액화", "승화", "융해", "기화"], 0],
           ["압력이 낮아지면 물의 끓는점은?", ["낮아진다", "높아진다", "변하지 않는다", "0℃가 된다"], 0],
           ["상태 변화 시 변하지 않는 것은?", ["부피", "입자 사이의 거리", "질량", "분자 배열"], 2],
-          ["물질의 세 가지 상태 중 모양이 담는 용기에 따라 달라지고, 쉽게 압축되는 것은?", ["기체", "액체", "고체", "플라즈마"], 0],
+          ["물질의 세 가지 상태 중 모양이 일정", ["액화", "승화", "융해", "기화"], 0],
           ["여름철 선로에 물을 뿌릴 때 물이 기화하며 주위의 온도는 어떻게 되는가?", ["낮아진다", "높아진다", "변하지 않는다", "높아졌다가 낮아진다"], 0],
           ["에어컨 실내기에서 냉매의 상태 변화와 열에너지 출입으로 옳은 것은?", ["액화 - 열에너지 흡수", "기화 - 열에너지 방출", "액화 - 열에너지 방출", "기화 - 열에너지 흡수"], 3]
         ],
@@ -590,9 +600,9 @@
           ["손 소독제가 마르는 현상에서 일어나는 상태 변화는?", "기화"],
           ["고체, 액체, 기체 중 담는 용기에 따라 모양이 달라지지만 부피가 일정한 것은?", "액체"],
           ["부엌에서 음식을 할 때 음식 냄새가 집 안으로 퍼지는 현상은 무엇이라 하는가?", "확산"],
-          ["액화, 기화 중 열에너지를 방출하는 상태 변화는?", "액화"],
+          ["액화 ,기화 중 열에너지를 방출하는 상태 변화는?", "액화"],
           ["고체, 액체, 기체 중 입자들의 배열이 가장 규칙적인 것은?", "고체"],
-          ["자동차 창문에 성에가 끼는 상황에서 나타나는 상태 변화는?", "승화"]
+          ["자동차 창문에 성에가 끼는 상황에서 나타나는 상태 변화는?", "잠열"]
         ]
       },
       u6: {
@@ -779,7 +789,7 @@
     let unitSuccessBanner = { active: false, unitId: "", startMs: 0 };
 
     let cam = { x: 0, y: 0 };
-    let player = { x: 150, y: 179, vx: 0, vy: 0, onGround: false, facing: 1, tx: null, ty: null };
+    let player = { x: 150, y: 179, vx: 0, vy: 0, onGround: false, facing: 1 };
     let keys = { left: false, right: false, up: false, down: false, jump: false };
     let modalCooldownUntil = 0;
     let popAnim = { active: false, x: 0, y: 0, t: 0 };
@@ -820,7 +830,7 @@
     }
 
     function respawnOnStartPlatform() {
-      player.x = 150; player.y = 179; player.vx = 0; player.vy = 0; player.onGround = false; player.tx = null;
+      player.x = 150; player.y = 179; player.vx = 0; player.vy = 0; player.onGround = false;
     }
 
     function triggerJump() {
@@ -829,8 +839,6 @@
       if (player.onGround) {
         player.vy = -13.2;
         player.onGround = false;
-        player.tx = null;
-        player.ty = null;
         SFX.click();
       }
     }
@@ -841,7 +849,6 @@
         unlockedCodes[uid] = units[uid].password;
         player.vx = 0;
         player.vy = 0;
-        player.tx = null;
         keys = { left: false, right: false, up: false, down: false, jump: false };
         hideBanner();
         unitSuccessBanner = { active: true, unitId: uid, startMs: performance.now() };
@@ -1236,6 +1243,7 @@
         32
       );
 
+      // 우측 상단 미니맵: 풀이 현황 확인 전용(클릭 이동 없음)
       const mmW = 160, mmH = 64, mx = canvas.width - mmW - 14, my = 14;
       drawPixelBox(mx, my, mmW, mmH, "rgba(8,13,26,0.85)", "rgba(255,255,255,0.35)");
       u.questions.forEach((q, i) => {
@@ -1259,14 +1267,9 @@
           player.vx = 0;
 
           if (!modalOpen) {
-            if (keys.left) { player.vx = -speed; player.facing = -1; player.tx = null; }
-            if (keys.right) { player.vx = speed; player.facing = 1; player.tx = null; }
+            if (keys.left) { player.vx = -speed; player.facing = -1; }
+            if (keys.right) { player.vx = speed; player.facing = 1; }
             if (keys.up || keys.jump) triggerJump();
-            if (player.vx === 0 && player.tx !== null) {
-              const dx = player.tx - player.x;
-              if (Math.abs(dx) > 6) { player.vx = Math.sign(dx) * speed; player.facing = Math.sign(dx); }
-              else { player.tx = null; }
-            }
           }
 
           const prevBottom = player.y + 26;
@@ -1356,28 +1359,55 @@
       if (e.key === "Enter") verifyFinalPhrase();
     });
     document.getElementById("closeModalBtn").onclick = () => document.getElementById("qModal").classList.add("hidden");
-    document.getElementById("jumpBtn").onclick = triggerJump;
     document.getElementById("victoryCloseBtn").onclick = () => document.getElementById("victoryOverlay").classList.add("hidden");
 
-    const bindHold = (id, keyName) => {
+    // 멀티터치 포인터 추적: 이동 + 점프 동시 입력 지원
+    const activeMovePointers = { left: new Set(), right: new Set() };
+    function bindMoveHold(id, keyName) {
       const el = document.getElementById(id);
-      const down = e => { if (isUnitFrozen(activeUnit)) return; e.preventDefault(); keys[keyName] = true; };
-      const up = () => { keys[keyName] = false; };
+      const set = activeMovePointers[keyName];
+      const sync = () => { keys[keyName] = set.size > 0; };
+      const down = e => {
+        if (isUnitFrozen(activeUnit)) return;
+        e.preventDefault();
+        set.add(e.pointerId);
+        if (el.setPointerCapture) {
+          try { el.setPointerCapture(e.pointerId); } catch (_) {}
+        }
+        sync();
+      };
+      const release = e => {
+        set.delete(e.pointerId);
+        sync();
+      };
       el.addEventListener("pointerdown", down);
-      el.addEventListener("pointerup", up);
-      el.addEventListener("pointerleave", up);
-      el.addEventListener("pointercancel", up);
-    };
-    bindHold("leftBtn", "left");
-    bindHold("rightBtn", "right");
+      el.addEventListener("pointerup", release);
+      el.addEventListener("pointercancel", release);
+      el.addEventListener("lostpointercapture", release);
+    }
+    bindMoveHold("leftBtn", "left");
+    bindMoveHold("rightBtn", "right");
 
-    canvas.addEventListener("click", e => {
+    const jumpBtnEl = document.getElementById("jumpBtn");
+    jumpBtnEl.addEventListener("pointerdown", e => {
       if (isUnitFrozen(activeUnit)) return;
-      const rect = canvas.getBoundingClientRect();
-      const wx = ((e.clientX - rect.left) / rect.width) * canvas.width + cam.x;
-      player.tx = wx;
-      player.facing = wx >= player.x ? 1 : -1;
+      e.preventDefault();
+      keys.jump = true;
+      triggerJump();
     });
+    const releaseJump = () => { keys.jump = false; };
+    jumpBtnEl.addEventListener("pointerup", releaseJump);
+    jumpBtnEl.addEventListener("pointercancel", releaseJump);
+    jumpBtnEl.addEventListener("lostpointercapture", releaseJump);
+
+    // 우클릭 메뉴 차단 (입력 대상이 아닌 영역에서 실수 우클릭 방지)
+    const blockContext = e => {
+      const tag = e.target && e.target.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA") return;
+      e.preventDefault();
+    };
+    document.addEventListener("contextmenu", blockContext);
+    canvas.addEventListener("contextmenu", e => e.preventDefault());
 
     window.addEventListener("keydown", e => {
       if (!document.getElementById("qModal").classList.contains("hidden")) return;
